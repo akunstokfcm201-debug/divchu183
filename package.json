@@ -1,0 +1,11 @@
+{
+  "name": "divchu183",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Detektor live TikTok - divchu183 by rakai",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "engines": { "node": ">=20" }
+}

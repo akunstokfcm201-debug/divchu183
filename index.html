@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>divchu183 - detektor live TikTok</title>
+<meta name="description" content="Pantau room live TikTok yang akan membuka kantong dan peti, diurutkan berdasarkan rasio, koin, dan waktu buka.">
+<meta name="theme-color" content="#07080b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l11 9-4 17H9L5 11z' fill='%2307080b' stroke='%239fb4c7' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080b;
+  --s1:#0c0e13;
+  --s2:#12151c;
+  --line:#1a1e27;
+  --line2:#262b37;
+  --tx:#e6e9ef;
+  --mu:#8c93a3;
+  --dim:#5b6272;
+  --glass:#9fb4c7;
+  --soon:#e0a458;
+  --err:#e27a6f;
+  --r:10px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{
+  font:400 15px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--tx);
+  min-height:100vh;
+  background:
+    radial-gradient(900px 380px at 78% -120px,rgba(159,180,199,.09),transparent 70%),
+    var(--bg);
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--glass);outline-offset:2px;border-radius:6px}
+
+.top{position:sticky;top:0;z-index:5;background:rgba(7,8,11,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px}
+.gem{width:22px;height:22px;fill:var(--s2);stroke:var(--glass);stroke-width:1.6;stroke-linejoin:round}
+.name{font-weight:700;font-size:19px;letter-spacing:-.02em}
+.sync{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:13px}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.pulse.on{background:var(--glass);box-shadow:0 0 0 0 rgba(159,180,199,.5);animation:ping 2s infinite}
+.pulse.bad{background:var(--err)}
+@keyframes ping{70%{box-shadow:0 0 0 7px rgba(159,180,199,0)}100%{box-shadow:0 0 0 0 rgba(159,180,199,0)}}
+.ghost{font:inherit;font-size:13px;color:var(--tx);background:var(--s1);border:1px solid var(--line2);border-radius:8px;padding:5px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.ghost:hover{border-color:var(--glass);background:var(--s2)}
+.ghost:disabled{opacity:.5;cursor:default}
+.bar{height:1px;background:var(--line);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--glass);opacity:.7}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:32px 0 24px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);overflow:hidden}
+.stats div{padding:18px 20px;display:flex;flex-direction:column;gap:2px}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.stats span{font-size:13px;color:var(--mu)}
+
+.tools{display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(4,minmax(110px,1fr));gap:12px;margin-bottom:20px}
+.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--mu)}
+.f input,.f select{
+  font:inherit;font-size:14px;color:var(--tx);background:var(--s1);
+  border:1px solid var(--line2);border-radius:8px;padding:9px 11px;width:100%;
+  transition:border-color .15s;appearance:none;-webkit-appearance:none
+}
+.f select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+.f input::placeholder{color:var(--dim)}
+.f input:hover,.f select:hover{border-color:#343a49}
+.f input:focus,.f select:focus{outline:none;border-color:var(--glass)}
+
+.list{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);overflow:hidden;margin-bottom:56px}
+.head,.row{display:grid;grid-template-columns:minmax(150px,1.7fr) 86px 1fr 1fr 80px 1fr 110px 104px;align-items:center;gap:12px;padding:0 20px}
+.head{height:42px;font-size:12.5px;color:var(--dim);border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)}
+.row{min-height:64px;border-bottom:1px solid var(--line);transition:background .15s}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--s2)}
+.user{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.user:hover{color:var(--glass)}
+.meta{font-size:12.5px;color:var(--mu)}
+.tag{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--tx)}
+.tag.bag{border-color:#3a4a5a;color:var(--glass)}
+.tag.chest{border-color:#5a4a33;color:var(--soon)}
+.ratio{color:var(--glass);font-weight:600}
+.time{font-weight:600;font-size:16px}
+.time.soon{color:var(--soon)}
+.time.open{color:var(--tx);font-size:14px}
+.btn{display:inline-block;text-align:center;font-size:13.5px;font-weight:600;color:var(--bg);background:var(--tx);border-radius:8px;padding:7px 14px;transition:background .15s}
+.btn:hover{background:var(--glass)}
+.cu{min-width:0}
+
+.note{padding:44px 24px;text-align:center;color:var(--mu)}
+.note b{display:block;color:var(--tx);font-size:16px;margin-bottom:4px}
+.note.err b{color:var(--err)}
+.sk{height:64px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,transparent,rgba(159,180,199,.05),transparent) 0 0/200% 100%;animation:sh 1.6s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+.foot{border-top:1px solid var(--line);padding:22px 0;color:var(--dim);font-size:13px}
+.foot .wrap{display:flex;justify-content:space-between;gap:12px}
+.foot b{color:var(--mu);font-weight:600}
+
+@media (max-width:900px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats div:nth-child(3){border-left:0}
+  .stats div:nth-child(n+3){border-top:1px solid var(--line)}
+  .tools{grid-template-columns:1fr 1fr}
+  .f-q{grid-column:1/-1}
+  .head{display:none}
+  .row{grid-template-columns:1fr 1fr;gap:12px 16px;padding:16px;align-items:start}
+  .row .cu{grid-column:1/2}
+  .row .ct{grid-column:2/3;justify-self:end}
+  .row .c::before{content:attr(data-l);display:block;font-size:12px;color:var(--dim);margin-bottom:1px}
+  .row .ca{grid-column:1/-1}
+  .btn{display:block;padding:10px}
+}
+@media (max-width:420px){.sync #syncText{display:none}.stats b{font-size:24px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <svg class="gem" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l11 9-4 17H9L5 11z"/><path d="M5 11h22M16 2l-4 9 4 17 4-17z"/></svg>
+      <span class="name">divchu183</span>
+    </div>
+    <div class="sync" id="sync" aria-live="polite">
+      <span class="pulse" id="pulse"></span>
+      <span id="syncText">Memuat data</span>
+      <button class="ghost" id="refresh" type="button">Segarkan</button>
+    </div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="stats" aria-label="Ringkasan">
+    <div><b id="stTotal">0</b><span>Room live</span></div>
+    <div><b id="stSoon">0</b><span>Buka dalam 1 menit</span></div>
+    <div><b id="stCoins">0</b><span>Total koin tampil</span></div>
+    <div><b id="stViewers">0</b><span>Total penonton tampil</span></div>
+  </section>
+
+  <section class="tools" aria-label="Filter">
+    <label class="f f-q"><span>Cari username</span><input id="fq" type="search" placeholder="@username" autocomplete="off" spellcheck="false"></label>
+    <label class="f"><span>Jenis</span>
+      <select id="ft"><option value="">Semua</option><option value="bag">Kantong</option><option value="chest">Peti</option></select>
+    </label>
+    <label class="f"><span>Negara</span><select id="fc"><option value="">Semua</option></select></label>
+    <label class="f"><span>Rasio minimum</span><input id="fr" type="number" min="0" step="0.1" placeholder="0" inputmode="decimal"></label>
+    <label class="f"><span>Urutkan</span>
+      <select id="fs">
+        <option value="ratio">Rasio tertinggi</option>
+        <option value="soon">Paling cepat buka</option>
+        <option value="coins">Koin terbanyak</option>
+        <option value="viewers">Penonton terbanyak</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="list" aria-label="Daftar room">
+    <div class="head" aria-hidden="true">
+      <span>Room</span><span>Jenis</span><span>Koin</span><span>Pemenang</span><span>Rasio</span><span>Penonton</span><span>Buka dalam</span><span></span>
+    </div>
+    <div id="rows"></div>
+    <div class="note" id="note" hidden></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>divchu183</span>
+    <span>dibuat oleh <b>rakai</b></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nf = new Intl.NumberFormat("id-ID");
+  const fmt = (n) => (n == null ? "-" : nf.format(n));
+  const REFRESH = 8000;
+
+  const S = { rooms: [], updatedAt: null, fetchedAt: 0, nextAt: 0, loading: false, err: null, first: true };
+  const F = { q: "", type: "", country: "", minRatio: 0, sort: "ratio" };
+
+  const TYPE = { bag: "Kantong", chest: "Peti" };
+  const remain = (r) => r.openInSec - Math.floor((Date.now() - S.fetchedAt) / 1000);
+  const clock = (s) => {
+    const m = Math.floor(s / 60), x = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0");
+  };
+  const safeUrl = (u) => (/^https?:\/\//i.test(u) ? u : "#");
+
+  async function load() {
+    if (S.loading) return;
+    S.loading = true;
+    $("#refresh").disabled = true;
+    const ac = new AbortController();
+    const t = setTimeout(() => ac.abort(), 28000);
+    try {
+      const res = await fetch("/api/rooms", { cache: "no-store", signal: ac.signal });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Server membalas " + res.status);
+      S.rooms = Array.isArray(data.rooms) ? data.rooms : [];
+      S.updatedAt = data.updatedAt;
+      S.fetchedAt = Date.now();
+      S.err = null;
+      fillCountries();
+    } catch (e) {
+      S.err = e.name === "AbortError" ? "Permintaan terlalu lama" : e.message;
+    } finally {
+      clearTimeout(t);
+      S.loading = false;
+      S.first = false;
+      S.nextAt = Date.now() + REFRESH;
+      $("#refresh").disabled = false;
+      render();
+    }
+  }
+
+  function fillCountries() {
+    const sel = $("#fc");
+    const keep = sel.value;
+    const list = [...new Set(S.rooms.map((r) => r.country).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="">Semua</option>' + list.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    sel.value = list.includes(keep) ? keep : "";
+    F.country = sel.value;
+  }
+
+  function view() {
+    const q = F.q.trim().toLowerCase();
+    const rows = S.rooms.filter((r) =>
+      (!q || r.username.toLowerCase().includes(q)) &&
+      (!F.type || r.type === F.type) &&
+      (!F.country || r.country === F.country) &&
+      (r.ratio ?? 0) >= F.minRatio
+    );
+    const by = {
+      ratio: (a, b) => (b.ratio ?? 0) - (a.ratio ?? 0),
+      soon: (a, b) => a.openInSec - b.openInSec,
+      coins: (a, b) => (b.coins ?? 0) - (a.coins ?? 0),
+      viewers: (a, b) => (b.viewers ?? 0) - (a.viewers ?? 0),
+    }[F.sort];
+    return rows.sort(by);
+  }
+
+  function rowHtml(r) {
+    const left = remain(r);
+    const meta = [r.country, r.tier].filter(Boolean).join(" ") || "Wilayah tidak diketahui";
+    const typeLabel = TYPE[r.type] || r.type;
+    return `<article class="row" data-sec="${r.openInSec}">
+      <div class="cu"><a class="user" href="${esc(safeUrl(r.liveUrl))}" target="_blank" rel="noopener noreferrer">${esc(r.username)}</a><span class="meta">${esc(meta)}</span></div>
+      <div class="ct"><span class="tag ${esc(r.type)}">${esc(typeLabel)}</span></div>
+      <div class="c" data-l="Koin">${fmt(r.coins)}</div>
+      <div class="c" data-l="Pemenang">${fmt(r.winners)} dari ${fmt(r.slots)}</div>
+      <div class="c ratio" data-l="Rasio">${fmt(r.ratio)}</div>
+      <div class="c" data-l="Penonton">${fmt(r.viewers)}</div>
+      <div class="c time ${left <= 60 ? "soon" : ""}" data-l="Buka dalam" data-t>${left > 0 ? clock(left) : esc(r.status || "Terbuka")}</div>
+      <div class="ca"><a class="btn" href="${esc(safeUrl(r.liveUrl))}" target="_blank" rel="noopener noreferrer">Buka live</a></div>
+    </article>`;
+  }
+
+  function render() {
+    const rows = view();
+    const box = $("#rows"), note = $("#note");
+
+    $("#stTotal").textContent = fmt(S.rooms.length);
+    $("#stSoon").textContent = fmt(S.rooms.filter((r) => remain(r) <= 60).length);
+    $("#stCoins").textContent = fmt(rows.reduce((a, r) => a + (r.coins || 0), 0));
+    $("#stViewers").textContent = fmt(rows.reduce((a, r) => a + (r.viewers || 0), 0));
+
+    $("#pulse").className = "pulse " + (S.err ? "bad" : S.fetchedAt ? "on" : "");
+    $("#syncText").textContent = S.err
+      ? "Gagal memperbarui"
+      : S.updatedAt ? "Data sumber " + S.updatedAt : S.fetchedAt ? "Terhubung" : "Memuat data";
+
+    if (S.first) {
+      box.innerHTML = '<div class="sk"></div>'.repeat(5);
+      note.hidden = true;
+      return;
+    }
+    if (!rows.length) {
+      box.innerHTML = "";
+      note.hidden = false;
+      note.className = "note" + (S.err && !S.rooms.length ? " err" : "");
+      if (S.err && !S.rooms.length) {
+        note.innerHTML = `<b>Data belum bisa dimuat</b>${esc(S.err)}. Mencoba lagi otomatis.`;
+      } else if (!S.rooms.length) {
+        note.innerHTML = "<b>Belum ada room live</b>Daftar diperbarui otomatis setiap beberapa detik.";
+      } else {
+        note.innerHTML = "<b>Tidak ada room yang cocok</b>Longgarkan filter untuk melihat lebih banyak.";
+      }
+      return;
+    }
+    note.hidden = true;
+    box.innerHTML = rows.map(rowHtml).join("");
+  }
+
+  function tick() {
+    document.querySelectorAll(".row").forEach((el) => {
+      const left = Number(el.dataset.sec) - Math.floor((Date.now() - S.fetchedAt) / 1000);
+      const c = el.querySelector("[data-t]");
+      if (!c) return;
+      if (left > 0) {
+        c.textContent = clock(left);
+        c.classList.toggle("soon", left <= 60);
+        c.classList.remove("open");
+      } else {
+        c.textContent = "Terbuka";
+        c.classList.remove("soon");
+        c.classList.add("open");
+      }
+    });
+    const p = S.loading ? 100 : Math.min(100, Math.max(0, 100 - ((S.nextAt - Date.now()) / REFRESH) * 100));
+    $("#barFill").style.width = p + "%";
+    if (!S.loading && S.nextAt && Date.now() >= S.nextAt && !document.hidden) load();
+  }
+
+  const bind = (id, key, ev, fn = (v) => v) =>
+    $(id).addEventListener(ev, (e) => { F[key] = fn(e.target.value); render(); });
+  bind("#fq", "q", "input");
+  bind("#ft", "type", "change");
+  bind("#fc", "country", "change");
+  bind("#fs", "sort", "change");
+  bind("#fr", "minRatio", "input", (v) => Math.max(0, Number(v) || 0));
+  $("#refresh").addEventListener("click", load);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && Date.now() - S.fetchedAt > REFRESH) load();
+  });
+
+  render();
+  load();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
