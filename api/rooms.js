@@ -18,11 +18,12 @@ const parse = (md) => {
     const rawStatus = m[3].trim();
     const username = m[4].trim();
     
-    // Perbaikan: Bersihkan username dari tanda bintang agar link TikTok valid
-    const cleanUser = username.replace(/[*]/g, "");
-    const fallbackUrl = cleanUser.includes("@") 
-      ? `https://www.tiktok.com/${cleanUser}/live` 
-      : `https://www.tiktok.com/@${cleanUser}/live`;
+    // Bersihkan username dari sensor bintang
+    const cleanUser = username.replace(/[*]/g, "").replace(/^@/, "");
+    
+    // Gunakan link pencarian TikTok atau profil jika link sumber 404 / rusak
+    const searchUrl = `https://www.tiktok.com/search/live?q=${encodeURIComponent(cleanUser)}`;
+    const validUrl = m[12] && !m[12].includes("chvumxh.net") && !m[12].includes("*") ? m[12] : searchUrl;
 
     rooms.push({
       username,
@@ -36,7 +37,7 @@ const parse = (md) => {
       viewers: num(m[11]),
       openInSec: Number(m[1]) * 60 + Number(m[2]),
       status: /NỔ NGAY/i.test(rawStatus) ? "Segera Buka" : rawStatus || null,
-      liveUrl: m[12] && !m[12].includes("*") ? m[12] : fallbackUrl,
+      liveUrl: validUrl,
     });
   }
   const updatedAt = (md.match(/Updated (\d{2}:\d{2}:\d{2})/) || [])[1] || null;
@@ -119,4 +120,4 @@ export default async function handler(req, res) {
       error: err && err.name === "AbortError" ? "Sumber data tidak merespons tepat waktu" : "Gagal mengambil data dari sumber",
     });
   }
-}
+  }
