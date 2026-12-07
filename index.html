@@ -82,7 +82,7 @@ a{color:inherit;text-decoration:none}
 .row{min-height:64px;border-bottom:1px solid var(--line);transition:background .15s}
 .row:last-child{border-bottom:0}
 .row:hover{background:var(--s2)}
-.user{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.user{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;cursor:pointer}
 .user:hover{color:var(--glass)}
 .meta{font-size:12.5px;color:var(--mu)}
 .tag{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--tx)}
@@ -92,7 +92,7 @@ a{color:inherit;text-decoration:none}
 .time{font-weight:600;font-size:16px}
 .time.soon{color:var(--soon)}
 .time.open{color:var(--tx);font-size:14px}
-.btn{display:inline-block;text-align:center;font-size:13.5px;font-weight:600;color:var(--bg);background:var(--tx);border-radius:8px;padding:7px 14px;transition:background .15s}
+.btn{display:inline-block;width:100%;text-align:center;font:inherit;font-size:13.5px;font-weight:600;color:var(--bg);background:var(--tx);border:none;border-radius:8px;padding:7px 14px;cursor:pointer;transition:background .15s}
 .btn:hover{background:var(--glass)}
 .cu{min-width:0}
 
@@ -198,7 +198,36 @@ a{color:inherit;text-decoration:none}
     const m = Math.floor(s / 60), x = s % 60;
     return String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0");
   };
-  const safeUrl = (u) => (/^https?:\/\//i.test(u) ? u : "#");
+
+  // Fungsi baru untuk membuka langsung ke aplikasi TikTok dan masuk ke room live
+  window.openTikTokLive = (rawUrl, username) => {
+    let targetUrl = rawUrl || "";
+    const cleanUser = String(username || "").replace(/^@/, "");
+
+    // Jika URL valid dari API belum ada, buat URL fallback TikTok
+    if (!/^https?:\/\//i.test(targetUrl) && !/^tiktok:\/\//i.test(targetUrl)) {
+      targetUrl = cleanUser ? `https://www.tiktok.com/@${cleanUser}/live` : "https://www.tiktok.com/live";
+    }
+
+    const isAndroid = /android/i.test(navigator.userAgent);
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    if (isAndroid) {
+      // Gunakan Android Intent agar memaksa membuka aplikasi TikTok (com.zhiliaoapp.musically / com.ss.android.ugc.trill)
+      const urlNoProto = targetUrl.replace(/^https?:\/\//i, "");
+      const intentUrl = `intent://${urlNoProto}#Intent;scheme=https;package=com.ss.android.ugc.trill;S.browser_fallback_url=${encodeURIComponent(targetUrl)};end`;
+      window.location.href = intentUrl;
+    } else if (isIOS) {
+      // Coba panggil skema aplikasi TikTok di iOS
+      const appUrl = targetUrl.replace(/^https?:\/\/(www\.)?tiktok\.com/i, "snssdk1233://");
+      window.location.href = appUrl;
+      setTimeout(() => {
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
+      }, 1200);
+    } else {
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+    }
+  };
 
   async function load() {
     if (S.loading) return;
@@ -257,15 +286,17 @@ a{color:inherit;text-decoration:none}
     const left = remain(r);
     const meta = [r.country, r.tier].filter(Boolean).join(" ") || "Wilayah tidak diketahui";
     const typeLabel = TYPE[r.type] || r.type;
+    const rawUrl = esc(r.liveUrl || "");
+    const rawUser = esc(r.username || "");
     return `<article class="row" data-sec="${r.openInSec}">
-      <div class="cu"><a class="user" href="${esc(safeUrl(r.liveUrl))}" target="_blank" rel="noopener noreferrer">${esc(r.username)}</a><span class="meta">${esc(meta)}</span></div>
+      <div class="cu"><a class="user" href="javascript:void(0)" onclick="openTikTokLive('${rawUrl}', '${rawUser}')">${esc(r.username)}</a><span class="meta">${esc(meta)}</span></div>
       <div class="ct"><span class="tag ${esc(r.type)}">${esc(typeLabel)}</span></div>
       <div class="c" data-l="Koin">${fmt(r.coins)}</div>
       <div class="c" data-l="Pemenang">${fmt(r.winners)} dari ${fmt(r.slots)}</div>
       <div class="c ratio" data-l="Rasio">${fmt(r.ratio)}</div>
       <div class="c" data-l="Penonton">${fmt(r.viewers)}</div>
       <div class="c time ${left <= 60 ? "soon" : ""}" data-l="Buka dalam" data-t>${left > 0 ? clock(left) : esc(r.status || "Terbuka")}</div>
-      <div class="ca"><a class="btn" href="${esc(safeUrl(r.liveUrl))}" target="_blank" rel="noopener noreferrer">Buka live</a></div>
+      <div class="ca"><button type="button" class="btn" onclick="openTikTokLive('${rawUrl}', '${rawUser}')">Buka live</button></div>
     </article>`;
   }
 
@@ -343,4 +374,5 @@ a{color:inherit;text-decoration:none}
 })();
 </script>
 </body>
-</html>
+  </html>
+  
